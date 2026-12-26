@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Song-Player</title>
+<style>
+body{margin:0;background:#17132b;color:#fff;font-family:system-ui,sans-serif;text-align:center}
+#box{position:fixed;left:0;top:0;width:320px;height:200px}
+#decke{position:fixed;inset:0;background:#17132b;display:flex;align-items:center;justify-content:center;z-index:2}
+button{font:700 1.6rem system-ui,sans-serif;padding:32px 48px;border:0;border-radius:99px;background:#fff;color:#17132b}
+</style>
+</head>
+<body>
+<div id="box"><div id="yt"></div></div>
+<div id="decke"><button id="knopf" disabled>Lädt …</button></div>
+<script>
+const p=new URLSearchParams(location.search);
+const id=p.get("v")||"CZFTfYYql4k", start=Number(p.get("t")??35), dauer=30;
+const knopf=document.getElementById("knopf");
+let player, laeuft=false, timer;
+function onYouTubeIframeAPIReady(){
+  player=new YT.Player("yt",{width:320,height:200,videoId:id,
+    playerVars:{start:start,controls:0,playsinline:1,rel:0},
+    events:{
+      onReady:()=>{knopf.disabled=false;knopf.textContent="Abspielen"},
+      onStateChange:e=>{
+        clearTimeout(timer);
+        laeuft=e.data===1;
+        knopf.textContent=laeuft?"Stopp":"Nochmal";
+        if(laeuft){
+          const rest=start+dauer-player.getCurrentTime();
+          timer=setTimeout(()=>player.pauseVideo(),Math.max(rest,0)*1000);
+        }
+      },
+      onError:()=>{knopf.textContent="Video nicht abspielbar"}
+    }});
+}
+knopf.onclick=()=>{
+  if(laeuft){player.pauseVideo();return}
+  player.seekTo(start,true);player.playVideo();
+};
+</script>
+<script src="https://www.youtube.com/iframe_api"></script>
+</body>
+</html>
