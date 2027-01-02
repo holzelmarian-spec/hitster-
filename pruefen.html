@@ -1,0 +1,79 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin"><title>Songs prüfen</title>
+<style>
+body{margin:0 auto;max-width:560px;padding:14px;background:#17132b;color:#fff;font:16px system-ui,sans-serif;text-align:center}
+button,select,input{font:inherit;padding:11px;margin:4px;border:0;border-radius:10px;background:#fff;color:#17132b}
+select,input{width:94%}#ok{background:#2fbf6a;font-weight:700}#yt{width:100%;aspect-ratio:16/9;height:auto}
+.k{display:inline-block;width:45%;vertical-align:top;margin:2%;background:#fff;color:#000;border-radius:8px;padding:8px 0;font-size:12px;break-inside:avoid}.k div img{margin:auto;width:90%!important}
+@media print{body{background:#fff}#werkzeug{display:none}}
+</style></head><body>
+<div id="werkzeug">
+<select id="wahl"></select>
+<div id="yt"></div>
+<h2 id="zeit"></h2>
+<div>Start <button data-s="-5">−5</button><button data-s="-1">−1</button><button data-s="1">+1</button><button data-s="5">+5</button></div>
+<div>Ende <button data-e="-5">−5</button><button data-e="-1">−1</button><button data-e="1">+1</button><button data-e="5">+5</button></div>
+<button id="play">▶ Anhören</button><button id="ok">✓ Passt</button>
+<input id="link" placeholder="Anderen YouTube-Link hier einfügen"><button id="neu">Video tauschen</button>
+<h3 id="stand"></h3><button onclick="print()">Liste drucken / als PDF</button>
+</div>
+<div id="liste"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const B="Bring Me The Horizon",R="Rage Against the Machine";
+const S=`1|0|Slave to the Rithm|2026|3pqfr6I5i3U|51|80
+2|0|Diamonds Aren't Forever|2008|L1V9Jz5iT0k|90|118
+3|0|Home Sweet Hole|2010|G0IMOruOCvg|120|158
+4|0|Wonderful Life|2019|W6RSS6bT6aQ|58|91
+5|0|What You Need|2015|k48k3BUdcXQ|39|65
+6|0|Strangers|2022|FsNGxsrcZas|66|95
+7|Bad Omens|Nowhere to Go|2022|S-XGMsu159A|34|61
+8|Bad Omens|Running in Circles|2019|q2M4Sq1l1to|14|50
+9|Bad Omens|Glass Houses|2016|Di-c7M7suuE|147|190
+10|The Plot in You|Silence|2025|NgF--b_A6oc|30|62
+11|The Plot in You|The One You Loved|2018|mZ8cmw9wBOo|0|34
+12|The Plot in You|Enemy|2021|DRp1GT4r8cQ|29|63
+136|Deftones|Sextape|2010|f0pdwd0miqs|35|60
+137|Deftones|Headup|1997|vKznyaTWOVA|45|70
+138|Judas Priest|Living After Midnight|1980|3rChtdCdCnM|12|37
+139|Judas Priest|Metal Meltdown|1990|qJS80JB-sn8|60|85
+140|1|Killing in the Name|1992|bWXazVhlyxQ|60|85
+141|1|Guerrilla Radio|1999|FFMyMwjWqXs|0|25
+142|Queen|We Will Rock You|1977|-tJYN-eG1zk|95|120
+143|Queen|Radio Ga Ga|1984|azdwsXLmrHE|45|70
+144|Nirvana|Smells Like Teen Spirit|1991|hTWKbfoikeg|25|50
+145|Nirvana|About a Girl|1989|JIx2H-plXdU|0|25
+146|Wheatus|Teenage Dirtbag|2000|u5iE_--_bCo|12|37
+147|Motörhead|Overkill|1979|NRzuex6I6lI|20|45
+148|Motörhead|King of Kings|2006|0C7Ll9sjF3o|15|40
+149|Slayer|Angel of Death|1986|TnRZhLRv6eM|10|35
+151|Pantera|Walk|1992|AkFqg5wAuFk|10|35
+153|Escape the Fate|Situations|2007|557bLCuV1BI|0|25
+154|Ozzy Osbourne|No More Tears|1991|mX_8p7NaibQ|0|25
+155|Deep Purple|Smoke on the Water|1972|Q2FzZSBD5LE|0|25
+156|Five Finger Death Punch|Crossing Over|2009|X6-nPN6zjPc|15|40
+157|Caskets|Glass Heart|2020|tCcHnlERlcM|10|35
+158|Currents|Better Days|2020|Sk-geMg8Tyc|15|40
+159|Halestorm ft. I Prevail|Can U See Me in the Dark?|2024|5Pt4MjlarLo|10|35
+160|Helloween|March of Time|1988|L8dSjRw_GIE|0|25
+161|Megadeth|Tornado of Souls|1990|L8HhOMNrulE|20|45
+179|The Devil Wears Prada|So Low|2025|Yj_B_S729U8|0|27`.split("\n").map(z=>{const [n,a,t,y,v,s,e]=z.split("|");return{n,a:a=="0"?B:a=="1"?R:a,t,y,v,s:+s,e:+e}});
+const $=id=>document.getElementById(id);
+let m={};try{m=JSON.parse(localStorage.getItem("hitster")||"{}")}catch(x){}
+let i=0,p,timer,bereit=false;
+S.forEach((q,k)=>$("wahl").add(new Option(`${q.n} · ${q.a}: ${q.t}`,k)));
+const akt=()=>S[i];
+S.forEach(q=>{if(m[q.n])Object.assign(q,m[q.n].d)});
+function zeige(){const q=akt();$("zeit").textContent=`${q.s}–${q.e} Sek. (${q.e-q.s} lang)`+(m[q.n]?" ✓":"")}
+function lade(){clearInterval(timer);zeige();if(bereit)p.cueVideoById({videoId:akt().v,startSeconds:akt().s})}
+function onYouTubeIframeAPIReady(){p=new YT.Player("yt",{width:"100%",videoId:akt().v,playerVars:{playsinline:1,rel:0},events:{onReady:()=>{bereit=true;lade()},onError:()=>alert("Video nicht abspielbar. Bitte anderen Link einfügen.")}})}
+$("wahl").onchange=e=>{i=+e.target.value;lade()};
+$("play").onclick=()=>{if(!bereit)return;clearInterval(timer);p.loadVideoById({videoId:akt().v,startSeconds:akt().s});timer=setInterval(()=>{if(p.getPlayerState()==1&&p.getCurrentTime()>=akt().e){p.pauseVideo();clearInterval(timer)}},200)};
+document.querySelectorAll("[data-s],[data-e]").forEach(b=>b.onclick=()=>{const q=akt();if(b.dataset.s)q.s=Math.max(0,q.s+ +b.dataset.s);else q.e+=+b.dataset.e;q.e=Math.max(q.e,q.s+5);delete m[q.n];sichern();zeige()});
+$("neu").onclick=()=>{const x=$("link").value.match(/(?:youtu\.be\/|v=)([\w-]{11})/);if(!x){alert("Kein YouTube-Link erkannt.");return}akt().v=x[1];$("link").value="";delete m[akt().n];sichern();lade()};
+$("ok").onclick=()=>{const q=akt();m[q.n]={d:{v:q.v,s:q.s,e:q.e}};sichern();if(i<S.length-1){$("wahl").value=++i;lade()}else zeige()};
+function sichern(){try{localStorage.setItem("hitster",JSON.stringify(m))}catch(x){}
+const ok=S.filter(q=>m[q.n]);$("stand").textContent=`${ok.length} von ${S.length} abgesegnet`;$("liste").innerHTML="";
+ok.forEach(q=>{const k=document.createElement("div"),c=document.createElement("div");k.className="k";k.append(c,`${q.n} · ${q.a}`,document.createElement("br"),`${q.t} (${q.y})`);$("liste").append(k);
+new QRCode(c,{text:new URL(`./?v=${q.v}&t=${q.s}&e=${q.e}`,location.href).href,width:256,height:256})})}
+sichern();zeige();
+</script><script src="https://www.youtube.com/iframe_api"></script></body></html>
